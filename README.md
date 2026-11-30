@@ -5,7 +5,7 @@ Flask + PostgreSQL API that receives collision events from the ESP32 gateway and
 ## Architecture
 
 ```
-ESP32 Gateway  ──POST /api/events──▶  Flask Backend  ──▶  PostgreSQL
+ESP32 Sensor Node  ──POST /api/events──▶  Flask Backend  ──▶  PostgreSQL
                    (X-API-Key)              │
                                             │
 Dashboard      ◀──GET /api/events──────────┘
@@ -14,9 +14,9 @@ Dashboard      ◀──GET /api/events──────────┘
 
 ## SAFERIDE System Architecture and Integration Status
 
-The intended vehicle and motion platform is a four-wheeled robot chassis with two DC geared motors, an L298N motor driver, and a suitable motor power supply. ESP32 #1 is the planned sensor node for the ADXL345 accelerometer and SW-420 vibration sensor. ESP32 #2 is the planned gateway, receiving event data over Wi-Fi and reading location coordinates from the NEO-6M GPS module.
+The intended vehicle and motion platform is a four-wheeled robot chassis with two DC geared motors, an L298N motor driver, and a suitable motor power supply. ESP32 #1 is the sensor node for the MPU6050 accelerometer and SW-420 vibration sensor. ESP32 #2 is the planned gateway, receiving event data over Wi-Fi and reading location coordinates from the NEO-6M GPS module.
 
-For cloud monitoring, the gateway is intended to use a Wi-Fi hotspot to send collision events to this existing Render-hosted Flask API and PostgreSQL database; the SAFERIDE dashboard reads stored events through the public GET endpoint. Successful dashboard retrieval does not verify physical ESP32-to-cloud transmission or event generation.
+For cloud monitoring, ESP32 #1 sends collision events and heartbeats through a Wi-Fi hotspot to this existing Render-hosted Flask API and PostgreSQL database. ESP32 #2 relays GPS data to ESP32 #1 over TCP; the SAFERIDE dashboard reads stored events through the public GET endpoint. Successful dashboard retrieval does not verify physical ESP32-to-cloud transmission or event generation.
 
 A separate SIM800L GSM module is planned to send collision and location details by SMS to a designated contact. It is not part of the Wi-Fi cloud route. Its supply and wiring must be checked with a multimeter before integration. SIM800L wiring, SMS functionality, and delivery have not been verified or implemented by this backend or dashboard.
 
@@ -28,6 +28,8 @@ A separate SIM800L GSM module is planned to send collision and location details 
 | `GET` | `/health` | None | Database connectivity check |
 | `POST` | `/api/events` | `X-API-Key` header | Ingest a collision event |
 | `GET` | `/api/events` | None (public) | Retrieve recent events (newest first) |
+| `POST` | `/api/heartbeat` | `X-API-Key` header | Record component state and sensor telemetry |
+| `GET` | `/api/devices/status` | None | Retrieve recent device heartbeat status |
 
 ### POST /api/events — Request Body
 
@@ -63,6 +65,32 @@ A separate SIM800L GSM module is planned to send collision and location details 
       "received_at": "2026-10-21T13:30:00+00:00"
     }
   ]
+}
+```
+
+### POST /api/heartbeat — Sensor Node
+
+The sensor node reports `mpu6050` and `sw420` component states. Its `x`, `y`,
+`z`, and `delta` values use the firmware's scaled accelerometer counts
+(approximately 256 counts per g); the API stores these values without
+converting units.
+
+```json
+{
+  "device_id": "sensor-node-1",
+  "components": {
+    "mpu6050": "ok",
+    "sw420": "unknown"
+  },
+  "telemetry": {
+    "x": 2,
+    "y": -1,
+    "z": 251,
+    "vibration": 0,
+    "delta": 3,
+    "latitude": null,
+    "longitude": null
+  }
 }
 ```
 
@@ -252,8 +280,8 @@ The existing dashboard is already configured for this API URL. For the static we
 
 ---
 
-## Device Integration — Planned Work
+## Device Integration
 
-The intended cloud route is for ESP32 #1 to send sensor/event data over Wi-Fi to ESP32 #2, then for the gateway to use a Wi-Fi hotspot for internet access and POST collision events to this API. Device firmware transmission and physical ESP32-to-cloud ingestion still need to be implemented and tested separately; the dashboard only retrieves stored records.
+ESP32 #1 is configured to send collision events and heartbeats to this API over a Wi-Fi hotspot; ESP32 #2 relays GPS data to ESP32 #1 over TCP. Confirm physical sensor readings, hotspot connectivity, and successful cloud ingestion on the deployed hardware. The dashboard only retrieves stored records.
 
 The SIM800L is a separate planned GSM path for SMS alerts containing collision and GPS information. Before integrating it, verify its power supply and wiring with a multimeter. No SMS endpoint, firmware integration, or SMS delivery verification is provided by this Flask backend.

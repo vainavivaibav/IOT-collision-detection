@@ -1,0 +1,20 @@
+{
+    "sqltools.connections": [
+        {
+            "pgOptions": {
+                "ssl": {
+                    "rejectUnauthorized": true
+                }
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "dpg-dbcdje1srm7s738f12h0-a.singapore-postgres.render.com",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "SafeRide Render DB",
+            "database": "collisiondetect_db",
+            "username": "collisiondetect_db_user",
+            "password": "ZnPtXuQ3gGu4SHwNORT7dZhhIU8Q5Zyk"
+        }
+    ]
+}

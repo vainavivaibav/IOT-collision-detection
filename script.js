@@ -211,12 +211,12 @@ class CinematicVehicleAssembly {
     this.components.gatewayESP = makeEsp32([-0.45, 0.2, -0.34]);
     this.carRoot.add(this.components.sensorESP, this.components.gatewayESP);
 
-    const adxlNode = new THREE.Group();
-    addBox(adxlNode, [0.22, 0.04, 0.2], pcb, [0, 0, 0]);
-    addBox(adxlNode, [0.09, 0.04, 0.09], amber, [0, 0.04, 0]);
-    adxlNode.position.set(0.92, 0.2, 0.35);
-    this.components.sensorADXL = adxlNode;
-    this.carRoot.add(adxlNode);
+    const mpu6050Node = new THREE.Group();
+    addBox(mpu6050Node, [0.22, 0.04, 0.2], pcb, [0, 0, 0]);
+    addBox(mpu6050Node, [0.09, 0.04, 0.09], amber, [0, 0.04, 0]);
+    mpu6050Node.position.set(0.92, 0.2, 0.35);
+    this.components.sensorMPU6050 = mpu6050Node;
+    this.carRoot.add(mpu6050Node);
 
     const piezoNode = new THREE.Group();
     addBox(piezoNode, [0.2, 0.04, 0.18], pcb, [0, 0, 0]);
@@ -257,7 +257,7 @@ class CinematicVehicleAssembly {
     const labelBar = document.getElementById('assemblyProgressLabel');
 
     const callouts = {
-      adxl: document.getElementById('calloutADXL'),
+      mpu6050: document.getElementById('calloutMPU6050'),
       gps: document.getElementById('calloutGPS'),
       esp: document.getElementById('calloutESP'),
       sensorESP: document.getElementById('calloutSensorESP'),
@@ -288,9 +288,9 @@ class CinematicVehicleAssembly {
           } else if (self.progress < 0.40) {
             chipElem.innerText = "STAGE 2 OF 5: COLLISION DETECTION";
             titleElem.innerText = "Stage 2: Collision Detection";
-            descElem.innerText = "ESP32 #1 is the sensor node, designed to use the ADXL345 accelerometer and SW-420 vibration sensor to detect possible collisions.";
+            descElem.innerText = "ESP32 #1 is the sensor node, using the MPU6050 accelerometer and SW-420 vibration sensor to detect possible collisions.";
             callouts.sensorESP?.classList.add('active');
-            callouts.adxl?.classList.add('active');
+            callouts.mpu6050?.classList.add('active');
             callouts.piezo?.classList.add('active');
             callouts.gps?.classList.remove('active');
             callouts.esp?.classList.remove('active');
@@ -300,7 +300,7 @@ class CinematicVehicleAssembly {
             chipElem.innerText = "STAGE 3 OF 5: GATEWAY & GPS";
             titleElem.innerText = "Stage 3: Gateway & GPS";
             descElem.innerText = "ESP32 #2 is designed to receive sensor/event data over Wi-Fi and interface with the NEO-6M GPS module for location coordinates.";
-            callouts.adxl?.classList.remove('active');
+            callouts.mpu6050?.classList.remove('active');
             callouts.gps?.classList.add('active');
             callouts.esp?.classList.add('active');
             callouts.sensorESP?.classList.remove('active');
@@ -310,8 +310,8 @@ class CinematicVehicleAssembly {
           } else if (self.progress < 0.80) {
             chipElem.innerText = "STAGE 4 OF 5: CLOUD MONITORING";
             titleElem.innerText = "Stage 4: Cloud Monitoring";
-            descElem.innerText = "The gateway is intended to send collision events through a Wi-Fi hotspot to the existing Render Flask API and PostgreSQL database for dashboard monitoring; physical transmission is not verified.";
-            callouts.adxl?.classList.remove('active');
+            descElem.innerText = "ESP32 #1 sends collision events and heartbeats through a Wi-Fi hotspot to the existing Render Flask API and PostgreSQL database for dashboard monitoring; physical transmission is not verified.";
+            callouts.mpu6050?.classList.remove('active');
             callouts.gps?.classList.add('active');
             callouts.esp?.classList.add('active');
             callouts.sensorESP?.classList.remove('active');
@@ -322,7 +322,7 @@ class CinematicVehicleAssembly {
             chipElem.innerText = "STAGE 5 OF 5: GSM EMERGENCY ALERT";
             titleElem.innerText = "Stage 5: GSM Emergency Alert";
             descElem.innerText = "A planned SIM800L module is intended to send collision and location details by SMS to a designated contact. Wiring and power must be checked with a multimeter before integration; SMS is not operational or verified.";
-            callouts.adxl?.classList.remove('active');
+            callouts.mpu6050?.classList.remove('active');
             callouts.gps?.classList.add('active');
             callouts.esp?.classList.remove('active');
             callouts.sensorESP?.classList.remove('active');
@@ -346,7 +346,7 @@ class CinematicVehicleAssembly {
       .to(this.components.wheelRR.position, { x: -1.45, z: -1.3, duration: 0.12, ease: "power1.out" }, 0.08)
       .to(this.components.chassis.position, { y: -0.3, duration: 0.12, ease: "power1.out" }, 0.06)
       .to(this.components.sensorESP.position, { x: 0.65, y: 0.85, duration: 0.14, ease: "power1.out" }, 0.22)
-      .to(this.components.sensorADXL.position, { x: 1.1, y: 1.05, duration: 0.14, ease: "power1.out" }, 0.24)
+      .to(this.components.sensorMPU6050.position, { x: 1.1, y: 1.05, duration: 0.14, ease: "power1.out" }, 0.24)
       .to(this.components.sensorPiezo.position, { x: 1.35, y: 0.85, z: 0.55, duration: 0.14, ease: "power1.out" }, 0.24)
       .to(this.components.gatewayESP.position, { x: -0.75, y: 1.05, duration: 0.14, ease: "power1.out" }, 0.42)
       .to(this.components.sensorGPS.position, { x: -0.6, y: 1.8, duration: 0.14, ease: "power1.out" }, 0.44)
@@ -474,7 +474,7 @@ class OperationalDashboardEngine {
     });
 
     document.getElementById('btn-sim-bump')?.addEventListener('click', () => {
-      this.triggerSimState('SPEED_BUMP', 0.22, 0.18, 14.50, 4.69, true, "Transient vertical shock registered by SW-420 and ADXL345.");
+      this.triggerSimState('SPEED_BUMP', 0.22, 0.18, 14.50, 4.69, true, "Transient vertical shock registered by SW-420 and MPU6050.");
     });
 
     document.getElementById('btn-sim-collision')?.addEventListener('click', () => {
@@ -740,9 +740,9 @@ class OperationalDashboardEngine {
         sensorNode,
         this.dom.deviceNodes.motionHeartbeat,
         this.dom.deviceNodes.motionStatus,
-        'adxl345',
+        'mpu6050',
         this.dom.deviceNodes.motionSensor,
-        'ADXL345'
+        'MPU6050'
       );
       this.updateDeviceNode(
         sensorNode,
@@ -924,7 +924,7 @@ class OperationalDashboardEngine {
     }
     if (this.dom.chartsSubtitle) {
       this.dom.chartsSubtitle.innerText =
-        'Recent ESP32 #1 accelerometer readings (raw sensor counts)';
+        'Recent ESP32 #1 MPU6050 readings (scaled counts; about 256 counts/g)';
     }
 
     for (const [axis, value] of [

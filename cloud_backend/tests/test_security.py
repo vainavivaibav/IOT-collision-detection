@@ -23,7 +23,7 @@ import pytest
             {
                 "device_id": "sensor-node-1",
                 "components": {
-                    "adxl345": "ok",
+                    "mpu6050": "ok",
                     "sw420": "ok",
                 },
             },
@@ -58,7 +58,7 @@ def test_missing_api_key_returns_401(client, endpoint, payload):
             {
                 "device_id": "sensor-node-1",
                 "components": {
-                    "adxl345": "ok",
+                    "mpu6050": "ok",
                     "sw420": "ok",
                 },
             },

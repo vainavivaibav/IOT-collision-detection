@@ -33,6 +33,22 @@ class FakeConnection:
         return FakeCursor(self.rows)
 
 
+class RecordingCursor(FakeCursor):
+    def execute(self, query, params=None):
+        self.params = params
+
+
+class RecordingConnection(FakeConnection):
+    def __init__(self):
+        self.recording_cursor = RecordingCursor([])
+
+    def cursor(self):
+        return self.recording_cursor
+
+    def commit(self):
+        pass
+
+
 def test_devices_without_heartbeats_are_never_seen(client, backend_app, monkeypatch):
     monkeypatch.setattr(
         backend_app,
@@ -60,7 +76,7 @@ def test_recent_heartbeat_marks_device_online(client, backend_app, monkeypatch):
     rows = [
         (
             "sensor-node-1",
-            {"adxl345": "ok", "sw420": "ok"},
+            {"mpu6050": "ok", "sw420": "unknown"},
             {},
             now - datetime.timedelta(seconds=20),
         )
@@ -84,7 +100,44 @@ def test_recent_heartbeat_marks_device_online(client, backend_app, monkeypatch):
 
     assert sensor["status"] == "online"
     assert sensor["age_seconds"] <= 60
-    assert sensor["components"]["adxl345"] == "ok"
+    assert sensor["components"]["mpu6050"] == "ok"
+
+
+def test_mpu6050_heartbeat_and_telemetry_are_accepted(
+    client, backend_app, monkeypatch
+):
+    connection = RecordingConnection()
+    monkeypatch.setattr(
+        backend_app,
+        "get_db_connection",
+        lambda: connection,
+    )
+
+    response = client.post(
+        "/api/heartbeat",
+        headers={"X-API-Key": "test-device-key"},
+        json={
+            "device_id": "sensor-node-1",
+            "components": {"mpu6050": "ok", "sw420": "unknown"},
+            "telemetry": {
+                "x": 12,
+                "y": -3,
+                "z": 245,
+                "vibration": 1,
+                "delta": 4,
+                "latitude": None,
+                "longitude": None,
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    assert connection.recording_cursor.params["components"] == {
+        "mpu6050": "ok",
+        "sw420": "unknown",
+    }
+    assert connection.recording_cursor.params["telemetry"]["z"] == 245.0
+    assert connection.recording_cursor.params["telemetry"]["latitude"] is None
 
 
 def test_old_heartbeat_marks_device_stale(client, backend_app, monkeypatch):

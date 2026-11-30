@@ -53,7 +53,7 @@ EXPECTED_DEVICES = {
     "sensor-node-1": {
         "label": "Motion and impact sensor node",
         "components": {
-            "adxl345": {"ok", "error", "unknown"},
+            "mpu6050": {"ok", "error", "unknown"},
             "sw420": {"ok", "error", "unknown"},
         },
     },

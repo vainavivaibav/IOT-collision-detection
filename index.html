@@ -66,10 +66,10 @@
           </div>
 
           <!-- Technical Leader Callout Annotations -->
-          <div class="callout-tag callout-adxl" id="calloutADXL">
+          <div class="callout-tag callout-mpu6050" id="calloutMPU6050">
             <div class="callout-dot"></div>
             <div class="callout-body">
-              <span class="callout-title">ADXL345 ACCELEROMETER NODE</span>
+              <span class="callout-title">MPU6050 ACCELEROMETER NODE</span>
               <span class="callout-sub">Assigned to ESP32 #1 in the design</span>
             </div>
           </div>
@@ -94,7 +94,7 @@
             <div class="callout-dot"></div>
             <div class="callout-body">
               <span class="callout-title">ESP32 SENSOR NODE</span>
-              <span class="callout-sub">Reads the ADXL345 and SW-420 collision-detection sensors</span>
+              <span class="callout-sub">Reads the MPU6050 and SW-420 collision-detection sensors</span>
             </div>
           </div>
 
@@ -162,7 +162,7 @@
         <div class="hero-metrics-bar">
           <div class="metric-item">
             <span class="metric-label">ACCELEROMETER</span>
-            <span class="metric-val">ADXL345 (±16g SPI/I²C)</span>
+            <span class="metric-val">MPU6050 (±2g, I²C)</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
@@ -211,7 +211,7 @@
             </div>
             <h3>SAFERIDE System Architecture</h3>
             <p>
-              The design assigns the ADXL345 and SW-420 to ESP32 #1 for collision sensing. ESP32 #2 is designed to receive event data over Wi-Fi and use the NEO-6M for coordinates; the cloud route uses a Wi-Fi hotspot to reach the existing Render API and PostgreSQL dashboard. A SIM800L GSM module is intended to SMS collision/location details to a designated contact.
+              The design assigns the MPU6050 and SW-420 to ESP32 #1 for collision sensing. ESP32 #2 is designed to receive event data over Wi-Fi and use the NEO-6M for coordinates; the cloud route uses a Wi-Fi hotspot to reach the existing Render API and PostgreSQL dashboard. A SIM800L GSM module is intended to SMS collision/location details to a designated contact.
             </p>
             <div class="disclaimer-callout">
               <strong>Integration status:</strong> The frontend can read stored records from the Render API. The SIM800L is a separate SMS path.
@@ -240,8 +240,8 @@
             <div class="step-num">02</div>
             <div class="step-badge">COLLISION DETECTION</div>
             <h4>Collision Detection</h4>
-            <p>ESP32 #1 acts as the sensor node for the ADXL345 accelerometer, the GSM SIM800L module to send sms, and SW-420 vibration sensor to detect sudden movement or a possible collision.</p>
-            <div class="step-tech">ESP32 #1 • ADXL345 • SW-420 • GSM SIM800L</div>
+            <p>ESP32 #1 acts as the sensor node for the MPU6050 accelerometer, the GSM SIM800L module to send sms, and SW-420 vibration sensor to detect sudden movement or a possible collision.</p>
+            <div class="step-tech">ESP32 #1 • MPU6050 • SW-420 • GSM SIM800L</div>
           </div>
 
           <div class="pipeline-step">
@@ -256,7 +256,7 @@
             <div class="step-num">04</div>
             <div class="step-badge">CLOUD MONITORING</div>
             <h4>Cloud Monitoring</h4>
-            <p>The intended gateway path uses a Wi-Fi hotspot to send collision events to the existing Render Flask API and PostgreSQL database for dashboard monitoring.</p>
+            <p>ESP32 #1 sends collision events and heartbeats through a Wi-Fi hotspot to the existing Render Flask API and PostgreSQL database for dashboard monitoring.</p>
             <div class="step-tech">Wi-Fi hotspot • Render Flask API • PostgreSQL</div>
           </div>
 
@@ -343,17 +343,17 @@
             <div class="telemetry-gauge">
               <span class="gauge-label">ACCELERATION (X-AXIS)</span>
               <div class="gauge-value" id="valAx">--</div>
-              <span class="gauge-unit">raw units (ADXL345)</span>
+              <span class="gauge-unit">scaled counts (~256 counts/g)</span>
             </div>
             <div class="telemetry-gauge">
               <span class="gauge-label">ACCELERATION (Y-AXIS)</span>
               <div class="gauge-value" id="valAy">--</div>
-              <span class="gauge-unit">raw units (ADXL345)</span>
+              <span class="gauge-unit">scaled counts (~256 counts/g)</span>
             </div>
             <div class="telemetry-gauge">
               <span class="gauge-label">ACCELERATION (Z-AXIS)</span>
               <div class="gauge-value" id="valAz">--</div>
-              <span class="gauge-unit">raw units (ADXL345)</span>
+              <span class="gauge-unit">scaled counts (~256 counts/g)</span>
             </div>
             <div class="telemetry-gauge">
               <span class="gauge-label">DELTA IMPACT MAGNITUDE</span>
@@ -377,15 +377,15 @@
           </div>
           <div class="charts-row">
             <div class="chart-wrap">
-              <span class="chart-label">ACCEL X (ADXL345)</span>
+              <span class="chart-label">ACCEL X (MPU6050)</span>
               <div class="chart-container"><canvas id="chart-accel-x" width="260" height="70"></canvas></div>
             </div>
             <div class="chart-wrap">
-              <span class="chart-label">ACCEL Y (ADXL345)</span>
+              <span class="chart-label">ACCEL Y (MPU6050)</span>
               <div class="chart-container"><canvas id="chart-accel-y" width="260" height="70"></canvas></div>
             </div>
             <div class="chart-wrap">
-              <span class="chart-label">ACCEL Z (ADXL345)</span>
+              <span class="chart-label">ACCEL Z (MPU6050)</span>
               <div class="chart-container"><canvas id="chart-accel-z" width="260" height="70"></canvas></div>
             </div>
             <div class="chart-wrap">
@@ -466,7 +466,7 @@
                     <div>
                       <div class="node-name">Motion Sensor Node</div>
                       <div class="node-heartbeat">Heartbeat: <span id="node-motion-heartbeat">Not reported to dashboard</span></div>
-                      <div class="node-heartbeat">Sensor: <span id="node-motion-sensor">ADXL345</span></div>
+                      <div class="node-heartbeat">Sensor: <span id="node-motion-sensor">MPU6050</span></div>
                     </div>
                   </div>
                   <div id="node-motion-status" class="node-status">
@@ -507,7 +507,7 @@
               <div class="arch-diagram">
                 <div class="arch-block">
                   <div class="arch-block-title">Sensors</div>
-                  <div class="arch-block-items"><span>ADXL345</span><span>SW-420</span></div>
+                  <div class="arch-block-items"><span>MPU6050</span><span>SW-420</span></div>
                 </div>
                 <div class="arch-arrow">→</div>
                 <div class="arch-block ">

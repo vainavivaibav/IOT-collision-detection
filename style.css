@@ -666,7 +666,7 @@ h1, h2, h3, h4 {
   transform: translateY(0);
 }
 
-.callout-adxl  { top: 58%; left: 16%; }
+.callout-mpu6050  { top: 58%; left: 16%; }
 .callout-gps   { top: 22%; right: 18%; }
 .callout-esp   { bottom: 22%; left: 42%; }
 .callout-sensor-esp { top: 44%; right: 16%; }
