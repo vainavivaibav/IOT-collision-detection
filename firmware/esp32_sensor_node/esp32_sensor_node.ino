@@ -43,7 +43,7 @@ const char* EMERGENCY_PHONE = "+919380056982";
 const char* TELEGRAM_BOT_TOKEN = "9242466033:AAEHsp71g-IPaqbA2nShRkFUB2A-oyF9wjY";
 const char* TELEGRAM_CHAT_ID   = "9012760457";
 
-// Set to true again once the SIM800L is working and you want SMS as a backup.
+// Set to true once the SIM900A is working and you want SMS as a backup.
 const bool ENABLE_SMS = false;
 
 // ---------------- SENSOR PINS -----------------------
@@ -63,10 +63,10 @@ const int IN2 = 27;
 const int IN3 = 14;
 const int IN4 = 13;
 
-// ---------------- SIM800L UART -----------------------
+// ---------------- SIM900A UART -----------------------
 
-// ESP32 RX receives SIM800L TXD.
-// ESP32 TX transmits to SIM800L RXD.
+// ESP32 RX receives SIM900A TXD.
+// ESP32 TX transmits to SIM900A RXD.
 const int GSM_RX_PIN = 32;
 const int GSM_TX_PIN = 33;
 
@@ -761,7 +761,7 @@ void acceptGateway() {
 }
 
 // =====================================================
-// SIM800L DIAGNOSTICS AND SMS
+// SIM900A DIAGNOSTICS AND SMS
 // =====================================================
 
 bool gsmCommand(
@@ -817,7 +817,7 @@ bool sendSMS(const String &message) {
 
   // Diagnose modem response before trying to send an SMS.
   if (!gsmCommand("AT", "OK", 2500)) {
-    Serial.println("Check SIM800L power, ground and UART wiring.");
+    Serial.println("Check SIM900A power, ground and UART wiring.");
     return false;
   }
 
@@ -1294,7 +1294,7 @@ void collisionWorker(void *parameter) {
       sendLineToGateway("STATUS,TELEGRAM_FAILED");
     }
 
-    // Optional SMS backup (needs a working SIM800L).
+    // Optional SMS backup (needs a working SIM900A).
     if (ENABLE_SMS) {
       Serial.println("Sending emergency SMS...");
 
@@ -1417,7 +1417,7 @@ void setup() {
     GSM_TX_PIN
   );
 
-  Serial.println("SIM800L UART initialized.");
+  Serial.println("SIM900A UART initialized.");
 
   gatewayMutex = xSemaphoreCreateMutex();
   httpsMutex = xSemaphoreCreateMutex();

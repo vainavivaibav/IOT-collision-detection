@@ -321,7 +321,7 @@ class CinematicVehicleAssembly {
           } else {
             chipElem.innerText = "STAGE 5 OF 5: GSM EMERGENCY ALERT";
             titleElem.innerText = "Stage 5: GSM Emergency Alert";
-            descElem.innerText = "A planned SIM800L module is intended to send collision and location details by SMS to a designated contact. Wiring and power must be checked with a multimeter before integration; SMS is not operational or verified.";
+            descElem.innerText = "A planned SIM900A module is intended to send collision and location details by SMS to a designated contact. Wiring and power must be checked with a multimeter before integration; SMS is not operational or verified.";
             callouts.mpu6050?.classList.remove('active');
             callouts.gps?.classList.add('active');
             callouts.esp?.classList.remove('active');

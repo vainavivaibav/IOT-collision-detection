@@ -18,7 +18,7 @@ The intended vehicle and motion platform is a four-wheeled robot chassis with tw
 
 For cloud monitoring, ESP32 #1 sends collision events and heartbeats through a Wi-Fi hotspot to this existing Render-hosted Flask API and PostgreSQL database. ESP32 #2 relays GPS data to ESP32 #1 over TCP; the SAFERIDE dashboard reads stored events through the public GET endpoint. Successful dashboard retrieval does not verify physical ESP32-to-cloud transmission or event generation.
 
-A separate SIM800L GSM module is planned to send collision and location details by SMS to a designated contact. It is not part of the Wi-Fi cloud route. Its supply and wiring must be checked with a multimeter before integration. SIM800L wiring, SMS functionality, and delivery have not been verified or implemented by this backend or dashboard.
+A separate SIM900A GSM module is planned to send collision and location details by SMS to a designated contact. It is not part of the Wi-Fi cloud route. Its supply and wiring must be checked with a multimeter before integration. SIM900A wiring, SMS functionality, and delivery have not been verified or implemented by this backend or dashboard.
 
 ## API Endpoints
 
@@ -284,4 +284,4 @@ The existing dashboard is already configured for this API URL. For the static we
 
 ESP32 #1 is configured to send collision events and heartbeats to this API over a Wi-Fi hotspot; ESP32 #2 relays GPS data to ESP32 #1 over TCP. Confirm physical sensor readings, hotspot connectivity, and successful cloud ingestion on the deployed hardware. The dashboard only retrieves stored records.
 
-The SIM800L is a separate planned GSM path for SMS alerts containing collision and GPS information. Before integrating it, verify its power supply and wiring with a multimeter. No SMS endpoint, firmware integration, or SMS delivery verification is provided by this Flask backend.
+The SIM900A is a separate planned GSM path for SMS alerts containing collision and GPS information. Before integrating it, verify its power supply and wiring with a multimeter. No SMS endpoint, firmware integration, or SMS delivery verification is provided by this Flask backend.
